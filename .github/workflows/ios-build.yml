@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "mobile/**"
+      - "go.mod"
+      - "go.sum"
       - "internal/cli/serve.go"
       - "internal/server/**"
       - "web/**"
