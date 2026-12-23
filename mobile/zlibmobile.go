@@ -58,38 +58,38 @@ var (
 	token   string
 )
 
-// Start launches the embedded web app on a loopback port and returns its URL
-// and, on first launch only, the one-time admin setup token. dataDir holds
-// settings, credentials and caches; downloadDir is the server-side library
-// shown in the Files page. Both must be writable by the app.
-func Start(dataDir, downloadDir string, preferredPort int) (string, string, error) {
+// Start launches the embedded web app on a loopback port and returns its URL.
+// dataDir holds settings, credentials and caches; downloadDir is the
+// server-side library shown in the Files page. Both must be writable by the
+// app. On first launch SetupToken returns the one-time admin token.
+func Start(dataDir, downloadDir string, preferredPort int) (string, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	if running != nil {
-		return baseURL, token, nil
+		return baseURL, nil
 	}
 	if !server.HasUI() {
-		return "", "", errors.New("embedded web UI is missing; build the web assets first")
+		return "", errors.New("embedded web UI is missing; build the web assets first")
 	}
 	dataDir, err := writableDir(dataDir)
 	if err != nil {
-		return "", "", fmt.Errorf("data directory: %w", err)
+		return "", fmt.Errorf("data directory: %w", err)
 	}
 	downloadDir, err = writableDir(downloadDir)
 	if err != nil {
-		return "", "", fmt.Errorf("download directory: %w", err)
+		return "", fmt.Errorf("download directory: %w", err)
 	}
 	if err := os.Setenv("ZLIB_DATA_DIR", dataDir); err != nil {
-		return "", "", err
+		return "", err
 	}
 	if err := os.Setenv("ZLIB_DOWNLOAD_DIR", downloadDir); err != nil {
-		return "", "", err
+		return "", err
 	}
 
 	out := &capture{}
 	handler, err := cli.NewWebHandler(downloadDir, out)
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
 	if preferredPort < 0 || preferredPort > 65535 {
 		preferredPort = 0
@@ -101,7 +101,7 @@ func Start(dataDir, downloadDir string, preferredPort int) (string, string, erro
 		ln, err = net.Listen("tcp4", "127.0.0.1:0")
 	}
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
 	srv := &http.Server{
 		Handler:           handler,
@@ -118,7 +118,15 @@ func Start(dataDir, downloadDir string, preferredPort int) (string, string, erro
 			fmt.Fprintln(os.Stderr, "zlib web server:", err)
 		}
 	}()
-	return baseURL, token, nil
+	return baseURL, nil
+}
+
+// SetupToken returns the one-time admin setup token for the current run, or
+// an empty string when an admin password is already configured.
+func SetupToken() string {
+	mu.Lock()
+	defer mu.Unlock()
+	return token
 }
 
 // Stop gracefully shuts down the embedded server, if running.

@@ -1,0 +1,41 @@
+name: zlib
+
+options:
+  bundleIdPrefix: com.inymph
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+targets:
+  zlib:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Zlib
+        excludes:
+          - Info.plist
+          - Zlib-Bridging-Header.h
+          - ZlibIOSHost.h
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.inymph.zlib
+        PRODUCT_NAME: zlib
+        INFOPLIST_FILE: Zlib/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: Zlib/Zlib-Bridging-Header.h
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        ENABLE_BITCODE: NO
+        SUPPORTS_MACCATALYST: NO
+    dependencies:
+      - framework: vendor/Zlibmobile.xcframework
+        embed: false
