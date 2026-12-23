@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +64,10 @@ jobs:
           cat "$header"
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dist"
+          echo "$RUNNER_TEMP/xcodegen-dist/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
         working-directory: ios
@@ -100,6 +103,8 @@ jobs:
           APP="$(find "$RUNNER_TEMP/zlib-dd/Build/Products/Release-iphoneos" -maxdepth 1 -name 'zlib.app' -type d -print -quit)"
           test -n "$APP"
           echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+          test -s "$APP/Assets.car"
+          ls -lh "$APP/Assets.car"
 
           # An ad-hoc signature lets jailbroken/TrollStore devices install the
           # app directly. Sideloading tools replace this signature with the
