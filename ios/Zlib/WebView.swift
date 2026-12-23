@@ -86,11 +86,26 @@ struct ZlibWebView: UIViewRepresentable {
                 decisionHandler(.download)
                 return
             }
-            guard navigationAction.targetFrame == nil, let target = navigationAction.request.url else {
+            guard let target = navigationAction.request.url else {
+                decisionHandler(.cancel)
+                return
+            }
+            let scheme = target.scheme?.lowercased() ?? ""
+            // Only the embedded loopback app may own the main frame. Besides
+            // keeping navigation local, this prevents the setup-token user
+            // script from being injected into an external page in this view.
+            if navigationAction.targetFrame?.isMainFrame == true, !isLocal(target) {
+                if scheme == "http" || scheme == "https" || scheme == "mailto" || scheme == "tel" {
+                    UIApplication.shared.open(target, options: [:], completionHandler: nil)
+                }
+                decisionHandler(.cancel)
+                return
+            }
+            guard navigationAction.targetFrame == nil else {
                 decisionHandler(.allow)
                 return
             }
-            if target.scheme?.lowercased() == "blob" {
+            if scheme == "blob" {
                 decisionHandler(.download)
                 return
             }
@@ -146,11 +161,16 @@ struct ZlibWebView: UIViewRepresentable {
             return nil
         }
 
+        private func isLocal(_ target: URL) -> Bool {
+            let scheme = target.scheme?.lowercased() ?? ""
+            return (scheme == "http" || scheme == "https")
+                && target.host == parent.url.host
+                && target.port == parent.url.port
+        }
+
         private func openOrLoad(_ target: URL, in webView: WKWebView) {
             let scheme = target.scheme?.lowercased() ?? ""
-            if (scheme == "http" || scheme == "https"),
-               target.host == parent.url.host,
-               target.port == parent.url.port {
+            if isLocal(target) {
                 // The embedded server only listens inside this app, so a
                 // "new tab" for a local URL has to reuse this web view.
                 webView.load(URLRequest(url: target))
