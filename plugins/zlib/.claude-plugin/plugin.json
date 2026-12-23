@@ -1,0 +1,26 @@
+{
+  "name": "zlib",
+  "displayName": "Z-Library",
+  "version": "0.4.0",
+  "description": "Search and download Z-Library books and articles, find papers by DOI, browse saved books and recommendations, send files to Kindle or WeRead, and edit local e-book metadata.",
+  "author": {
+    "name": "heartleo"
+  },
+  "homepage": "https://github.com/heartleo/zlib",
+  "repository": "https://github.com/heartleo/zlib",
+  "license": "MIT",
+  "keywords": [
+    "zlibrary",
+    "z-library",
+    "books",
+    "articles",
+    "doi",
+    "ebook",
+    "download",
+    "search",
+    "kindle",
+    "weread",
+    "metadata",
+    "cli"
+  ]
+}

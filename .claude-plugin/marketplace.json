@@ -1,0 +1,17 @@
+{
+  "name": "zlib-plugin-cc",
+  "metadata": {
+    "description": "Search Z-Library books and articles, send files to Kindle or WeRead, and edit e-book metadata."
+  },
+  "owner": {
+    "name": "heartleo"
+  },
+  "plugins": [
+    {
+      "name": "zlib",
+      "source": "./plugins/zlib",
+      "description": "Find books and papers by keyword or DOI, send files to Kindle or WeRead, and edit metadata.",
+      "category": "productivity"
+    }
+  ]
+}

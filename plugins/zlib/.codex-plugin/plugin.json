@@ -1,0 +1,45 @@
+{
+  "name": "zlib",
+  "version": "0.4.0",
+  "description": "Search and download Z-Library books and articles, find papers by DOI, browse saved books and recommendations, send files to Kindle or WeRead, and edit local e-book metadata.",
+  "author": {
+    "name": "heartleo"
+  },
+  "homepage": "https://github.com/heartleo/zlib",
+  "repository": "https://github.com/heartleo/zlib",
+  "license": "MIT",
+  "keywords": [
+    "zlibrary",
+    "z-library",
+    "books",
+    "articles",
+    "doi",
+    "ebook",
+    "download",
+    "search",
+    "kindle",
+    "weread",
+    "metadata",
+    "cli"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Z-Library",
+    "shortDescription": "Find books and papers by keyword or DOI, send files to Kindle or WeRead, and edit metadata.",
+    "longDescription": "Use your local zlib CLI and saved session to search for books and papers, download files, check your quota, browse saved books and recommendations, send to Kindle or WeRead, and edit e-book metadata.",
+    "developerName": "heartleo",
+    "category": "Productivity",
+    "capabilities": [
+      "Search",
+      "Download",
+      "Kindle delivery",
+      "WeRead import",
+      "Saved books",
+      "Recommendations",
+      "Metadata"
+    ],
+    "websiteURL": "https://github.com/heartleo/zlib",
+    "defaultPrompt": "Use zlib to find a book. Show the matching editions and formats before downloading."
+  }
+}

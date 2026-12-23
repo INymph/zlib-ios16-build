@@ -1,0 +1,66 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "internal/cli/serve.go"
+      - "internal/server/**"
+      - "web/**"
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build embedded web UI
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install gomobile
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20261210021432-8278c22f72ca
+          go install golang.org/x/mobile/cmd/gobind@v0.0.0-20261210021432-8278c22f72ca
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Bind Go core for iOS
+        run: |
+          mkdir -p ios/vendor
+          gomobile bind -target=ios -o ios/vendor/Zlibmobile.xcframework ./mobile
+          find ios/vendor/Zlibmobile.xcframework -maxdepth 5 -type f | sort
+          header="$(find ios/vendor/Zlibmobile.xcframework -path '*Headers/Zlibmobile.objc.h' -print -quit)"
+          echo "HEADER=$header"
+          cat "$header"
+
+      - name: Upload xcframework for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zlibmobile-xcframework
+          path: ios/vendor/Zlibmobile.xcframework
+          if-no-files-found: error
